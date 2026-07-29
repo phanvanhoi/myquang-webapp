@@ -86,7 +86,11 @@ test('submitGuestItems auto-opens table and returns summary with final_amount', 
     assert.strictEqual(tableBefore.status, 'available');
     assert.strictEqual(tg.getTableGuestStatus(token).order, null);
 
-    const result = tg.submitGuestItems(token, [{ item_id: itemId, quantity: 2 }]);
+    const result = tg.submitGuestItems(token, [{
+      item_id: itemId,
+      note: 'Không hành, ít cay',
+      quantity: 2,
+    }]);
 
     const tableAfter = q.get(`SELECT status FROM tables WHERE id = ?`, tableId);
     assert.strictEqual(tableAfter.status, 'occupied');
@@ -96,6 +100,9 @@ test('submitGuestItems auto-opens table and returns summary with final_amount', 
       tableId
     );
     assert.ok(order);
+    const orderItem = q.get(`SELECT note FROM order_items WHERE order_id = ?`, order.id);
+
+    assert.strictEqual(orderItem.note, 'Không hành, ít cay');
     assert.strictEqual(result.summary.item_count, 2);
     assert.strictEqual(result.summary.total_amount, 90000);
     assert.strictEqual(result.summary.final_amount, 90000);
