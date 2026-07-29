@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { db, q } = require('./db');
+const { resolveMenuImage } = require('./lib/menu-stock-images');
 
 function seed() {
   const existing = q.get('SELECT COUNT(*) as cnt FROM floors');
@@ -149,7 +150,6 @@ function seed() {
     });
 
     const { ensureInventoryItems, splitCombinedDrink, syncRecipes } = require('./migrate-inventory');
-    const { resolveMenuImage } = require('./lib/menu-stock-images');
     ensureInventoryItems();
     splitCombinedDrink();
     syncRecipes();
