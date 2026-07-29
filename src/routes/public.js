@@ -3,6 +3,7 @@ const router = express.Router();
 const { q } = require('../db');
 const { addItemsToOrderCore, finalizeOrderAfterItems } = require('../lib/order-items');
 const { enrichMenuItems, HERO_IMAGES } = require('../lib/menu-stock-images');
+const { sendNewOrderNotification } = require('../lib/telegram-notification');
 
 // In-memory rate limit per phone — đủ MVP, reset khi container restart.
 const RATE_LIMIT_MS = 5 * 60 * 1000;
@@ -50,7 +51,7 @@ router.get('/', (req, res) => {
 });
 
 // POST /order/submit — { customer:{name,phone,address,note}, items:[{item_id,quantity,note}] }
-router.post('/submit', (req, res) => {
+router.post('/submit', async (req, res) => {
   const { customer = {}, items = [] } = req.body || {};
   const name = String(customer.name || '').trim();
   const phone = String(customer.phone || '').trim();
@@ -98,6 +99,23 @@ router.post('/submit', (req, res) => {
     })();
     finalizeOrderAfterItems(orderId);
     lastOrderByPhone.set(phone, Date.now());
+
+    try {
+      const order = q.get(`SELECT * FROM orders WHERE id = ?`, orderId);
+      const orderItems = q.all(
+        `SELECT oi.quantity, oi.subtotal, mi.name AS item_name
+         FROM order_items oi
+         JOIN menu_items mi ON mi.id = oi.item_id
+         WHERE oi.order_id = ? AND oi.status != 'cancelled'
+         ORDER BY oi.created_at`,
+        orderId
+      );
+
+      await sendNewOrderNotification({ items: orderItems, order });
+    } catch (err) {
+      console.error('[telegram-order-notification]', err.message);
+    }
+
     return res.json({ success: true, redirect: `/order/success/${orderCode}` });
   } catch (err) {
     return res.status(400).json({ success: false, error: err.message });
