@@ -1,3 +1,11 @@
+if (typeof process.loadEnvFile === 'function') {
+  try {
+    process.loadEnvFile();
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+}
+
 const express = require('express');
 const session = require('express-session');
 const MemoryStore = require('memorystore')(session);
