@@ -142,7 +142,7 @@ function tableGuestOrder() {
             items: this.cart.map((e) => ({
               item_id: e.item_id,
               quantity: e.qty,
-              note: '',
+              note: this.orderNote.trim(),
             })),
           }),
         });
@@ -155,6 +155,7 @@ function tableGuestOrder() {
             introRedirect = '/gioi-thieu' + MqTableSent.buildIntroQuery(saved);
           }
           this.cart = [];
+          this.orderNote = '';
           this.cartOpen = false;
           this.orderSummary = data.summary;
           this.canSubmit = data.can_submit !== false;
