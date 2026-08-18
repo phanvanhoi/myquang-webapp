@@ -16,7 +16,6 @@
       cartOpen: false,
       submitting: false,
       errorMsg: '',
-      orderNote: '',
       cartBumpId: null,
       cartBarBump: false,
       canSubmit: opts.canSubmit !== false,
@@ -41,7 +40,6 @@
       cartOpen: false,
       submitting: false,
       errorMsg: '',
-      orderNote: '',
       cartBumpId: null,
       cartBarBump: false,
       canSubmit: opts.canSubmit !== false,
@@ -122,6 +120,7 @@
             price: item.base_price,
             image_url: item.image_url || '',
             qty: 1,
+            note: '',
           });
         }
         this.cartBumpId = item.id;
